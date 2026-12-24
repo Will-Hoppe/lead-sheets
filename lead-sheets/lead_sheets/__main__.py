@@ -115,7 +115,7 @@ def main():
         print(f"Stopped. Your songs are still in {config.DATA}. Delete {config.HOME} to remove everything.")
     else:
         print(json.dumps({"version": config.version(), "running": answering(), "address": address(), "assistant": assistant.Assistant(settings).status(),
-                          "shared_folder": settings.get("shared_folder"), "songs": str(config.DATA)}, indent=2))
+                          "songs": str(config.DATA)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ from music_server.http import MAX_BODY_BYTES, MusicAPI
 from music_server.store import MusicStore
 from music_server.worker import MusicWorker
 
-from . import config, sharing, songs_setup
+from . import config, links, songs_setup
 from .accounts import SESSION_SECONDS, Accounts
 from .assistant import Assistant, search_path
 from .launch import UPDATED
@@ -26,7 +26,6 @@ from .updates import Updater
 
 COOKIE = "lead_sheets"
 WEB = config.ROOT / "web"
-SHARE_EVERY = 20
 POLICY = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
           "font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 mimetypes.add_type("text/javascript", ".mjs")
@@ -66,99 +65,30 @@ class App:
         self.assistant = Assistant(self.settings)
         self.worker = MusicWorker(self.store, executable="", model="", runner=self.assistant.run)
         self.updater = Updater(restart)
-        self.mailbox = sharing.Mailbox(self.call, config.DATA / "sharing.json")
-        self.shared_lock, self.shared_result, self.wake = threading.Lock(), None, threading.Event()
 
     def start(self):
         self.worker.start()
-        threading.Thread(target=self._receive_forever, name="sharing", daemon=True).start()
         threading.Thread(target=self._look_for_updates, name="update-check", daemon=True).start()
 
     def stop(self):
         self.stopping.set()
-        self.wake.set()
         self.worker.stop()
-
-    def call(self, method, path, body=None):
-        return self.music.handle(method, path, body or {})[1]
 
     def _look_for_updates(self):
         while not self.stopping.is_set():
             self.updater.check(quiet=True)
             self.stopping.wait(6 * 3600)
 
-    def _receive_forever(self):
-        while not self.stopping.is_set():
-            self.receive()
-            self.wake.wait(SHARE_EVERY)
-            self.wake.clear()
-
-    def receive(self):
-        folder = self.settings.get("shared_folder")
-        if not folder or not self.accounts.exists():
-            self.shared_result = None
-            return
-        with self.shared_lock:
-            try:
-                self.mailbox.receive(folder, self.accounts.name())
-                self.shared_result = {"problems": self.mailbox.problems[:5]}
-            except Exception as error:
-                logging.exception("Sharing failed")
-                self.shared_result = {"problems": [f"Sharing stopped for now: {error}"]}
-
-    def send(self, body):
-        folder, ids, people = self.settings.get("shared_folder"), body.get("songs"), body.get("people")
-        if not all(isinstance(value, list) and value and all(isinstance(item, str) for item in value) for value in (ids, people)):
-            raise MusicError(400, "invalid_request", "Choose a song and someone to send it to.")
-        if not folder or not os.path.isdir(folder):
-            raise MusicError(409, "folder_missing", "The shared folder is not available on this computer right now.")
-        try:
-            return {"sent_to": self.mailbox.send(folder, self.accounts.name(), ids, people)}
-        except sharing.Unusable as error:
-            raise MusicError(409, "not_sent", str(error)) from None
-        except OSError:
-            raise MusicError(409, "not_sent", "The song could not be written to the shared folder. Try again.") from None
-
-    def _people(self):
-        folder = self.settings.get("shared_folder")
-        try:
-            return self.mailbox.people(folder) if folder else []
-        except OSError:
-            return []
-
     def status(self, fresh=False):
         return {"name": self.accounts.name(), "assistant": self.assistant.status(fresh), "update": self.updater.status(), "addresses": addresses(self.port),
-                "shared": {"folder": self.settings.get("shared_folder"), "people": self._people(), "arrived": self.mailbox.arrived(), **(self.shared_result or {"problems": []})},
                 "songs_tool": songs_setup.installed(), "mac": sys.platform == "darwin" and (songs_setup.installed() or (config.ROOT / "transcriber/yue-transcribe").is_file())}
 
     def change(self, body):
-        if set(body) - {"assistant", "shared_folder"} or not body:
+        if set(body) != {"assistant"}:
             raise MusicError(400, "invalid_setting", "That setting is not available.")
-        if "assistant" in body:
-            if body["assistant"] not in {"claude", "codex", "off"}:
-                raise MusicError(400, "invalid_setting", "Choose Claude, ChatGPT or neither.")
-            self.settings.set(assistant=body["assistant"])
-        if "shared_folder" in body:
-            path = body["shared_folder"]
-            if path is not None:
-                if not isinstance(path, str) or not os.path.isdir(path):
-                    raise MusicError(400, "invalid_folder", "That folder is not on this computer.")
-                if os.path.realpath(path) in {os.path.realpath(os.path.expanduser("~")), *(os.path.realpath(r["path"]) for r in sharing.cloud_roots())}:
-                    raise MusicError(400, "invalid_folder", "Pick a folder inside it that you share with the others, not the whole drive.")
-                try:
-                    trial = os.path.join(path, ".lead-sheets-check")
-                    with open(trial, "w", encoding="utf-8"):
-                        pass
-                    os.unlink(trial)
-                except OSError:
-                    raise MusicError(403, "folder_blocked", "This computer does not let the app write in that folder. Allow it if a permission question is showing, then try again.") from None
-            current = self.settings.get("shared_folder")
-            if path != current:
-                with self.shared_lock:
-                    if current:
-                        self.mailbox.leave(current)
-                    self.settings.set(shared_folder=path)
-            self.wake.set()
+        if body["assistant"] not in {"claude", "codex", "off"}:
+            raise MusicError(400, "invalid_setting", "Choose Claude, ChatGPT or neither.")
+        self.settings.set(assistant=body["assistant"])
         return self.status()
 
 
@@ -203,13 +133,15 @@ def make_handler(app):
             return cookie.value if cookie else ""
 
         def _body(self):
-            length = int(self.headers.get("Content-Length") or 0)
-            if self.headers.get("Transfer-Encoding") or not 0 <= length <= MAX_BODY_BYTES:
+            length, song = int(self.headers.get("Content-Length") or 0), (self.command, self.path) == ("POST", "/api/song-links")
+            if self.headers.get("Transfer-Encoding") or not 0 <= length <= (links.MAX_PACKAGE if song else MAX_BODY_BYTES):
                 self.close_connection = True
                 raise MusicError(413, "body_too_large", "That is too large to send at once.")
             raw = self.rfile.read(length)
             if self.command in {"GET", "HEAD"}:
                 return {}
+            if song:                                    # already locked by the page
+                return raw
             if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
                 raise MusicError(415, "content_type", "Please send JSON.")
             body = json.loads(raw or b"{}")
@@ -256,7 +188,6 @@ def make_handler(app):
                 return self._json(200, {"state": state, "version": config.version()})
             if action == ("POST", "/api/setup"):
                 fresh = app.accounts.create(body.get("code"), body.get("name"), body.get("password"))
-                app.wake.set()
                 raise Reply(200, {"ok": True}, fresh)
             if action == ("POST", "/api/login"):
                 raise Reply(200, {"ok": True}, app.accounts.sign_in(body.get("password")))
@@ -269,13 +200,14 @@ def make_handler(app):
                 return self._json(200, app.status(fresh=url.query == "fresh=1"))
             if action == ("POST", "/api/settings"):
                 return self._json(200, app.change(body))
-            if action == ("POST", "/api/send"):
-                return self._json(200, app.send(body))
-            if action == ("GET", "/api/browse"):
-                try:
-                    return self._json(200, sharing.browse(parse_qs(url.query).get("path", [None])[0]))
-                except PermissionError:
-                    raise MusicError(403, "folder_blocked", "This computer does not let the app look in that folder.") from None
+            if action == ("GET", "/api/links/ready"):
+                return self._json(200, {"connect": f"{links.place()}/s/connect" if links.ready() else None})
+            if action == ("POST", "/api/song-links"):
+                return self._json(201, {"url": links.send(body)})
+            if self.command == "GET" and url.path.startswith("/api/song-links/"):
+                data = links.fetch(url.path.removeprefix("/api/song-links/"))
+                self._headers(200, "application/octet-stream", len(data), {"Cache-Control": "no-store"})
+                return self.wfile.write(data)
             if action == ("POST", "/api/update/check"):
                 return self._json(200, app.updater.check())
             if action == ("POST", "/api/update/install"):

@@ -2,7 +2,7 @@
 
 Your own sheet-music app: read, edit, play, loop and organize music on your computer, phone and tablet, and share songs with friends.
 
-Everything runs on your computer. Your songs, password and AI plan are yours, and nothing goes through anybody else's server.
+Everything runs on your computer. Your songs, password and AI plan are yours. Only songs you send as links pass through the maker's server, locked so that it cannot read them.
 
 ## Install
 
@@ -26,13 +26,13 @@ On the same Wi-Fi, open the address shown under the gear in the app and sign in.
 - **From scratch:** the + button.
 - **A song somebody sent you:** the upload button takes `.leadsheet` files.
 
-## Share songs
+## Send songs
 
-Open the ⋯ menu on a song and choose **Send to someone**. They get their own copy in their library. What either of you changes afterwards stays with you; send it again if they should have the new one.
+Open the ⋯ menu on a song and choose **Send to someone**. You get a link to text or email. When the other person taps it, the song opens and is saved in their library as their own copy. What either of you changes afterwards stays with you; send it again if they should have the new one.
 
-**With a tap.** One of you makes a folder in iCloud Drive, Dropbox or Google Drive and invites the others. Each of you picks that folder once under the gear, in "Share songs with others". After that, "Send to someone" lists the others, and songs sent to you are added to your library by themselves. The folder only carries songs on their way, so it stays empty.
+A link works for 30 days. The song is locked before it leaves your computer, and only the link can unlock it, so send links only to people who should have the song. If links are not working, the same menu can send the song as a file, which the other person adds with the upload button.
 
-**As a file.** Without that folder, the same button gives you a file to send in a message. The other person adds it with the upload button.
+On a phone or tablet, open the app once in the browser and sign in before tapping your first link. Links open while you are on the same Wi-Fi as your computer; away from home, tap the link again when you are back.
 
 ## Updates
 

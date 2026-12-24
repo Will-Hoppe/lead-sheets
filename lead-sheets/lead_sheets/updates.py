@@ -88,9 +88,6 @@ def back_up():
     target = config.BACKUPS / time.strftime("%Y-%m-%d-%H%M%S")
     config.BACKUPS.mkdir(parents=True, exist_ok=True, mode=0o700)
     MusicStore(config.DATA).backup(target)
-    for name in ("sharing.json",):
-        if (config.DATA / name).is_file():
-            shutil.copy2(config.DATA / name, target / name)
     for old in sorted(p for p in config.BACKUPS.iterdir() if re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{6}", p.name))[:-KEEP_BACKUPS]:
         shutil.rmtree(old)
     return target
