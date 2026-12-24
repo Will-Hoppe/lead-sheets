@@ -1,0 +1,132 @@
+{
+  "captured": "2026-11-11",
+  "status": "visually transcribed from owner-provided screenshots; independent visual check and semitone check passed; engraving and owner musical acceptance pending",
+  "source_video": "https://www.youtube.com/watch?v=BN-SoqkQSDI",
+  "source_video_match": "title and channel match; video audio not reviewed",
+  "assets": [
+    {
+      "file": "01-gm11.png",
+      "sha256": "984d55956186e050f39291f27442754de9b854cc71e3d5a706f6b24ed05578f3"
+    },
+    {
+      "file": "02-c13-flat9-sharp11.png",
+      "sha256": "d317d0df86b99a45111cdae153cb3c0c7fb62552879df992ce95a7365b2b4080"
+    },
+    {
+      "file": "03-fmaj13.png",
+      "sha256": "3db7f690d598c03b459b0aa6c00a68c395296362c336a18daa8b27a9ec2237b1"
+    }
+  ],
+  "octave_convention": "scientific pitch, middle C = C4",
+  "original_key": "F major",
+  "original_chords": [
+    {
+      "symbol": "Gm11",
+      "left": [
+        "D3",
+        "G3",
+        "Bb3"
+      ],
+      "right": [
+        "C4",
+        "F4",
+        "A4"
+      ]
+    },
+    {
+      "symbol": "C13(b9,#11)",
+      "left": [
+        "C3",
+        "E3",
+        "Bb3"
+      ],
+      "right": [
+        "Db4",
+        "F#4",
+        "A4"
+      ]
+    },
+    {
+      "symbol": "Fmaj13",
+      "left": [
+        "F3",
+        "A3",
+        "D4"
+      ],
+      "right": [
+        "E4",
+        "G4",
+        "C5"
+      ]
+    }
+  ],
+  "first_key": "C major",
+  "transposition_semitones": -5,
+  "first_key_chords": [
+    {
+      "symbol": "Dm11",
+      "left": [
+        "A2",
+        "D3",
+        "F3"
+      ],
+      "right": [
+        "G3",
+        "C4",
+        "E4"
+      ]
+    },
+    {
+      "symbol": "G13(b9,#11)",
+      "left": [
+        "G2",
+        "B2",
+        "F3"
+      ],
+      "right": [
+        "Ab3",
+        "C#4",
+        "E4"
+      ]
+    },
+    {
+      "symbol": "Cmaj13",
+      "left": [
+        "C3",
+        "E3",
+        "A3"
+      ],
+      "right": [
+        "B3",
+        "D4",
+        "G4"
+      ]
+    }
+  ],
+  "key_order": [
+    "C",
+    "F",
+    "Bb",
+    "Eb",
+    "Ab",
+    "Db",
+    "Gb",
+    "B",
+    "E",
+    "A",
+    "D",
+    "G"
+  ],
+  "spelling_note": "The keyboard shows pitches, not enharmonic spellings. Spell the dominant sharp-eleventh F# in C13 and C# in G13; these are physically Gb and Db keys, respectively.",
+  "layout": {
+    "pages": [
+      1,
+      2
+    ],
+    "systems_per_key_preferred": 1,
+    "systems_per_key_if_needed": 2,
+    "practice_footer_requested": true,
+    "fingerings": "only when explicitly requested"
+  },
+  "rhythm": "Not established by static screenshots; chord durations are a future engraving choice, not transcribed timing."
+}

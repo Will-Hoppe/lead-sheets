@@ -1,0 +1,2 @@
+PyMuPDF==1.26.7
+verovio==6.4.1
