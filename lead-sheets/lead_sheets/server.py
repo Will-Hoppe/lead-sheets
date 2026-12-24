@@ -66,12 +66,12 @@ class App:
         self.assistant = Assistant(self.settings)
         self.worker = MusicWorker(self.store, executable="", model="", runner=self.assistant.run)
         self.updater = Updater(restart)
-        self.shared = sharing.SharedFolder(self.call, config.DATA / "sharing.json")
+        self.mailbox = sharing.Mailbox(self.call, config.DATA / "sharing.json")
         self.shared_lock, self.shared_result, self.wake = threading.Lock(), None, threading.Event()
 
     def start(self):
         self.worker.start()
-        threading.Thread(target=self._share_forever, name="sharing", daemon=True).start()
+        threading.Thread(target=self._receive_forever, name="sharing", daemon=True).start()
         threading.Thread(target=self._look_for_updates, name="update-check", daemon=True).start()
 
     def stop(self):
@@ -87,28 +87,48 @@ class App:
             self.updater.check(quiet=True)
             self.stopping.wait(6 * 3600)
 
-    def _share_forever(self):
+    def _receive_forever(self):
         while not self.stopping.is_set():
-            self.share()
+            self.receive()
             self.wake.wait(SHARE_EVERY)
             self.wake.clear()
 
-    def share(self):
+    def receive(self):
         folder = self.settings.get("shared_folder")
         if not folder or not self.accounts.exists():
             self.shared_result = None
             return
         with self.shared_lock:
             try:
-                self.shared.sync(folder, self.accounts.name())
-                self.shared_result = {"problems": self.shared.problems[:5]}
+                self.mailbox.receive(folder, self.accounts.name())
+                self.shared_result = {"problems": self.mailbox.problems[:5]}
             except Exception as error:
                 logging.exception("Sharing failed")
                 self.shared_result = {"problems": [f"Sharing stopped for now: {error}"]}
 
+    def send(self, body):
+        folder, ids, people = self.settings.get("shared_folder"), body.get("songs"), body.get("people")
+        if not all(isinstance(value, list) and value and all(isinstance(item, str) for item in value) for value in (ids, people)):
+            raise MusicError(400, "invalid_request", "Choose a song and someone to send it to.")
+        if not folder or not os.path.isdir(folder):
+            raise MusicError(409, "folder_missing", "The shared folder is not available on this computer right now.")
+        try:
+            return {"sent_to": self.mailbox.send(folder, self.accounts.name(), ids, people)}
+        except sharing.Unusable as error:
+            raise MusicError(409, "not_sent", str(error)) from None
+        except OSError:
+            raise MusicError(409, "not_sent", "The song could not be written to the shared folder. Try again.") from None
+
+    def _people(self):
+        folder = self.settings.get("shared_folder")
+        try:
+            return self.mailbox.people(folder) if folder else []
+        except OSError:
+            return []
+
     def status(self, fresh=False):
         return {"name": self.accounts.name(), "assistant": self.assistant.status(fresh), "update": self.updater.status(), "addresses": addresses(self.port),
-                "shared": {"folder": self.settings.get("shared_folder"), **(self.shared_result or {"problems": []})},
+                "shared": {"folder": self.settings.get("shared_folder"), "people": self._people(), "arrived": self.mailbox.arrived(), **(self.shared_result or {"problems": []})},
                 "songs_tool": songs_setup.installed(), "mac": sys.platform == "darwin" and (songs_setup.installed() or (config.ROOT / "transcriber/yue-transcribe").is_file())}
 
     def change(self, body):
@@ -135,10 +155,8 @@ class App:
             current = self.settings.get("shared_folder")
             if path != current:
                 with self.shared_lock:
-                    if current:                         # what was sent belongs to the old folder
-                        state = self.shared._state()
-                        state.update(sent={}, seen={})
-                        self.shared._save(state)
+                    if current:
+                        self.mailbox.leave(current)
                     self.settings.set(shared_folder=path)
             self.wake.set()
         return self.status()
@@ -251,6 +269,8 @@ def make_handler(app):
                 return self._json(200, app.status(fresh=url.query == "fresh=1"))
             if action == ("POST", "/api/settings"):
                 return self._json(200, app.change(body))
+            if action == ("POST", "/api/send"):
+                return self._json(200, app.send(body))
             if action == ("GET", "/api/browse"):
                 try:
                     return self._json(200, sharing.browse(parse_qs(url.query).get("path", [None])[0]))

@@ -28,9 +28,11 @@ On the same Wi-Fi, open the address shown under the gear in the app and sign in.
 
 ## Share songs
 
-**Everybody gets it.** One of you makes a folder in iCloud Drive, Dropbox or Google Drive and invites the others. Each of you picks that folder under the gear, in "Share songs with others". From then on, any song you move into the **Shared** folder in your library shows up for everyone, and so do your later edits. If someone changes their own copy, theirs is left alone.
+Open the ⋯ menu on a song and choose **Send to someone**. They get their own copy in their library. What either of you changes afterwards stays with you; send it again if they should have the new one.
 
-**Just one person.** Open the ⋯ menu on a song and choose "Send to someone".
+**With a tap.** One of you makes a folder in iCloud Drive, Dropbox or Google Drive and invites the others. Each of you picks that folder once under the gear, in "Share songs with others". After that, "Send to someone" lists the others, and songs sent to you are added to your library by themselves. The folder only carries songs on their way, so it stays empty.
+
+**As a file.** Without that folder, the same button gives you a file to send in a message. The other person adds it with the upload button.
 
 ## Updates
 
