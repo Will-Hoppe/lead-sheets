@@ -12,6 +12,7 @@ import zipfile
 
 from . import config
 
+NEEDS_MACOS = 14                                         # what the shipped transcriber was built for
 HOME = config.HOME / "songs"
 BINARY, MODELS, AUDIO = HOME / "sheetsage2/yue-transcribe", HOME / "sheetsage2/models", HOME / "audio-tools"
 
@@ -58,9 +59,19 @@ def fetch(url, target, expected, label, unpack=None):
         os.replace(partial, target)
 
 
-def set_up():
+def unsuitable():
+    """Why this computer cannot run the listener, or nothing when it can."""
     if sys.platform != "darwin" or platform.machine() != "arm64":
-        raise SystemExit("Making lead sheets from recordings needs a Mac with an Apple chip. Everything else in the app works here.")
+        return "Making lead sheets from recordings needs a Mac with an Apple chip (M1 or newer). Everything else in the app works here."
+    version = platform.mac_ver()[0]
+    if 11 <= int(version.split(".")[0] or 0) < NEEDS_MACOS:   # an Apple chip never has 10; some programs are told so
+        return f"Making lead sheets from recordings needs macOS {NEEDS_MACOS} or newer, and this Mac has {version}. Update it in System Settings, under General. Everything else in the app works now."
+    return ""
+
+
+def set_up():
+    if reason := unsuitable():
+        raise SystemExit(reason)
     pinned = lock()
     shipped = config.ROOT / "transcriber/yue-transcribe"
     if not shipped.is_file() or digest(shipped) != pinned["local_binary_sha256"]:

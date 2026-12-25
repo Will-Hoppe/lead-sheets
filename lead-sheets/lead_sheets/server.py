@@ -81,7 +81,7 @@ class App:
 
     def status(self, fresh=False):
         return {"name": self.accounts.name(), "assistant": self.assistant.status(fresh), "update": self.updater.status(), "addresses": addresses(self.port),
-                "songs_tool": songs_setup.installed(), "mac": sys.platform == "darwin" and (songs_setup.installed() or (config.ROOT / "transcriber/yue-transcribe").is_file())}
+                "songs_tool": songs_setup.installed(), "songs_problem": songs_setup.unsuitable(), "mac": sys.platform == "darwin" and (songs_setup.installed() or (config.ROOT / "transcriber/yue-transcribe").is_file())}
 
     def change(self, body):
         if set(body) != {"assistant"}:

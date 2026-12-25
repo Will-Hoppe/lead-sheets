@@ -1,4 +1,4 @@
 {
-  "version": "1.2.2",
-  "notes": ["Pinch to make the music larger or smaller.", "Back and reload are safe: the last edit is saved first, and a reload returns to the open song.", "Playback follows D.C. and D.S. with Segno, Coda and Fine.", "Renaming a song also changes the title printed on the page.", "Editing long songs is much faster."]
+  "version": "1.2.3",
+  "notes": ["Installing and updating keep trying when the internet drops for a moment, and say plainly what to do when it stays away.", "Settings tells you whether this Mac can make lead sheets from recordings."]
 }

@@ -19,6 +19,7 @@ VERSION_URL = f"https://raw.githubusercontent.com/{REPOSITORY}/main/version.json
 ARCHIVE_URL = f"https://codeload.github.com/{REPOSITORY}/tar.gz/refs/heads/main"
 MAX_ARCHIVE = 200 * 1024 * 1024
 KEEP_BACKUPS = 10
+OFFLINE = ("dns error", "error sending request", "failed to fetch", "connection reset", "timed out")   # how uv reports a network problem
 
 
 def sources():
@@ -70,7 +71,14 @@ def prepare(tree):
     environment = {k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"}}
     for command in ([uv(), "venv", "--quiet", "--relocatable", "--python", "3.13", str(building / ".venv")],
                     [uv(), "pip", "install", "--quiet", "--only-binary", ":all:", "--python", str(python), "-r", str(building / "music-server/requirements.txt")]):
-        result = subprocess.run(command, capture_output=True, text=True, env=environment, timeout=900)
+        for pause in (5, 15, 0):
+            result = subprocess.run(command, capture_output=True, text=True, env=environment, timeout=900)
+            offline = bool(result.returncode) and any(sign in result.stderr.lower() for sign in OFFLINE)
+            if not offline:
+                break
+            time.sleep(pause)
+        if offline:
+            raise RuntimeError("The music tools could not be downloaded, because this computer could not reach pypi.org. Check the internet connection, turn off any VPN or ad blocker, and try again.")
         if result.returncode:
             raise RuntimeError("The music tools could not be installed: " + result.stderr.strip()[-600:])
     check = subprocess.run([str(python), "-m", "music_server.release_check"], cwd=building / "music-server", capture_output=True, text=True, env=environment, timeout=300)

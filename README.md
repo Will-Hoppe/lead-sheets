@@ -6,13 +6,15 @@ Everything runs on your computer. Your songs, password and AI plan are yours. On
 
 ## Install
 
-On a Mac (or Linux), open **Terminal**, paste this and press Return:
+On a Mac with macOS 13 or newer (or on Linux), open **Terminal**, paste this and press Return:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Will-Hoppe/lead-sheets/main/install.sh | sh
 ```
 
-It asks which AI plan you have (Claude, ChatGPT or neither), then opens a page where you choose your name and password. After that it starts with your computer. Windows is not supported yet.
+Nothing else is needed first: no GitHub account and no developer tools. If it says it could not reach or resolve an address, check the internet connection, turn off any VPN, and paste it again. That is always safe.
+
+It asks which AI plan you have (Claude, ChatGPT or neither). If you pick one, it downloads that company's own program when it is missing, and you sign in to your account in the browser. Claude needs a paid plan. Without AI you can still read, write, play, organize and send music. Then a page opens where you choose your name and password. After that it starts with your computer. Windows is not supported yet.
 
 If your Mac asks whether to allow incoming connections, choose **Allow**. That is what lets your phone reach it.
 
@@ -24,6 +26,7 @@ On the same Wi-Fi, open the address shown under the gear in the app and sign in.
 
 - **PDF or photo:** the upload button. With an AI plan connected, open it and choose "Create editable copy" to turn it into real notation.
 - **From scratch:** the + button.
+- **From a recording:** on a Mac with an Apple chip (M1 or newer) and macOS 14 or newer, run `lead-sheets add-songs-setup` once. It checks your Mac first, then downloads about 1 GB. Afterwards ask Claude Code or Codex on that Mac for a song by name.
 - **A song somebody sent you:** the upload button takes `.leadsheet` files.
 
 ## Send songs

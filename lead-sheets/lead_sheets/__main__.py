@@ -2,8 +2,10 @@
 import argparse
 import json
 import logging
+from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import webbrowser
@@ -11,7 +13,8 @@ import webbrowser
 from . import assistant, config, launch, updates
 from .accounts import Accounts
 
-INSTALL = {"claude": "curl -fsSL https://claude.ai/install.sh | bash", "codex": "curl -fsSL https://chatgpt.com/codex/install.sh | sh"}
+INSTALL = {"claude": ("https://claude.ai/install.sh", "bash"), "codex": ("https://chatgpt.com/codex/install.sh", "sh")}
+LATER = "Lead Sheets works without it. To try again later: lead-sheets connect {}"
 
 
 def address():
@@ -42,19 +45,31 @@ def open_app(new_password=False):
     show(address() if accounts.exists() and not new_password else f"{address()}/#setup={accounts.setup_code()}")
 
 
+def fetch_program(kind):
+    """The maker's own installer, downloaded whole before it runs."""
+    address, shell = INSTALL[kind]
+    with tempfile.TemporaryDirectory(prefix="lead-sheets-connect-") as scratch:
+        script = str(Path(scratch) / "install.sh")
+        for pause in (2, 5, 10, 0):
+            if subprocess.run(["curl", "-fsSL", "--connect-timeout", "15", address, "-o", script]).returncode == 0:
+                return subprocess.run([shell, script]).returncode == 0
+            time.sleep(pause)
+    print(f"Could not reach {address.split('/')[2]}. Check the internet connection and turn off any VPN or ad blocker.")
+    return False
+
+
 def connect(kind):
     """Install and sign in to the owner's own AI program."""
-    label = assistant.NAMES[kind]
+    label, later = assistant.NAMES[kind], LATER.format("claude" if kind == "claude" else "chatgpt")
     if not assistant.find(kind):
         print(f"Installing the {label} program from its maker…")
-        subprocess.run(["/bin/sh", "-c", INSTALL[kind]], check=True)
-    if not assistant.find(kind):
-        raise SystemExit(f"{label} did not install. Open a new Terminal window and run this again.")
+        if not fetch_program(kind) or not assistant.find(kind):
+            raise SystemExit(f"The {label} program did not install. {later}")
     if not assistant.signed_in(kind):
-        print(f"Sign in to {label} in the browser window that opens.")
+        print(f"Sign in to {label} in the browser window that opens." + (" It needs a paid Claude plan." if kind == "claude" else ""))
         subprocess.run([assistant.find(kind), *(["auth", "login"] if kind == "claude" else ["login"])], env=assistant.environment())
     if not assistant.signed_in(kind):
-        raise SystemExit(f"{label} is not signed in yet. Run this again when you are ready: lead-sheets connect {kind}")
+        raise SystemExit(f"{label} is not signed in yet. {later}")
     config.Settings().set(assistant=kind)
     print(f"{label} is connected. You can now ask for edits inside the app.")
 
