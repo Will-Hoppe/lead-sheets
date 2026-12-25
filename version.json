@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "notes": [
+  "version": "1.4.1",
+  "notes": ["Songs you tap in a message now show up in the phone app by themselves.", 
     "Keep your songs on your phone or tablet, and play and edit them anywhere. Open the gear and choose “Connect a phone or tablet”. Changes sync straight between the two on your Wi-Fi."
   ]
 }

@@ -45,7 +45,7 @@ Open the ⋯ menu on a song and choose **Send to someone**. You get a link to te
 
 The song is inside the link, so the link is long and keeps working. Send it on its own, all of it, and only to people who should have the song. PDFs, photos and very long songs do not fit; the same menu sends those as a file, which the other person adds with the upload button.
 
-On an iPhone or iPad a tapped link opens in the browser. Press **Copy the song** there, open Lead Sheets from the Home Screen, and tap the paste button at the top.
+On an iPhone or iPad a tapped link opens in the browser. Then open Lead Sheets from the Home Screen, and the song should be there. If it is not, press **Copy the song** on that page and tap the paste button at the top of Lead Sheets.
 
 ## Updates
 
