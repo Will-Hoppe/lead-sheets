@@ -6,6 +6,7 @@
 | PyMuPDF (PDF export, downloaded at install) | Artifex | AGPL-3.0 |
 | PDF.js (PDF viewing) | Mozilla | Apache-2.0 |
 | pdf-lib, React, assistant-ui | their authors | MIT |
+| Data channel code from aiortc 1.18.0 | Jeremy Lainé | BSD-3-Clause, in `lead_sheets/sctp/LICENSE` |
 | Lucide icons | Lucide contributors | ISC |
 | DOMPurify | Cure53 | MPL-2.0 or Apache-2.0 |
 | LilyJAZZ and Bravura music fonts | their authors | SIL OFL 1.1, in `web/music/fonts` |

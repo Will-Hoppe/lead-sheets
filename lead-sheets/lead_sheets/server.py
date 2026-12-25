@@ -22,6 +22,7 @@ from . import config, links, songs_setup
 from .accounts import SESSION_SECONDS, Accounts
 from .assistant import Assistant, search_path
 from .launch import UPDATED
+from .phones import Phones
 from .updates import Updater
 
 COOKIE = "lead_sheets"
@@ -65,14 +66,17 @@ class App:
         self.assistant = Assistant(self.settings)
         self.worker = MusicWorker(self.store, executable="", model="", runner=self.assistant.run)
         self.updater = Updater(restart)
+        self.phones = Phones(port)
 
     def start(self):
         self.worker.start()
+        self.phones.start()
         threading.Thread(target=self._look_for_updates, name="update-check", daemon=True).start()
 
     def stop(self):
         self.stopping.set()
         self.worker.stop()
+        self.phones.stop()
 
     def _look_for_updates(self):
         while not self.stopping.is_set():
@@ -200,6 +204,8 @@ def make_handler(app):
                 return self._json(200, app.status(fresh=url.query == "fresh=1"))
             if action == ("POST", "/api/settings"):
                 return self._json(200, app.change(body))
+            if action == ("GET", "/api/phones/check"):
+                return self._json(200, app.phones.introduction())
             if action == ("GET", "/api/links/ready"):
                 return self._json(200, {"connect": f"{links.place()}/s/connect" if links.ready() else None})
             if action == ("POST", "/api/song-links"):

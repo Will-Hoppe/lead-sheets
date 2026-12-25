@@ -1,4 +1,4 @@
 {
-  "version": "1.2.3",
-  "notes": ["Installing and updating keep trying when the internet drops for a moment, and say plainly what to do when it stays away.", "Settings tells you whether this Mac can make lead sheets from recordings."]
+  "version": "1.2.4",
+  "notes": ["A page that checks whether a phone can connect straight to this computer: add /check.html to the address in Settings."]
 }

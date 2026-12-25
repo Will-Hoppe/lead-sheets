@@ -1,2 +1,6 @@
 PyMuPDF==1.26.7
 verovio==6.4.1
+cryptography==48.0.0
+pyopenssl==26.2.0
+google-crc32c==1.9.1
+pyee==16.1.2
