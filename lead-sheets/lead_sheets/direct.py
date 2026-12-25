@@ -41,11 +41,19 @@ class Identity:
             saved = json.loads(path.read_text())
         except (OSError, ValueError):
             saved = self._new()
+        if "key_phrase" not in saved:                   # version 1.3.0 and older had only the check page
+            saved.update(key_phrase=secrets.token_hex(16), library=secrets.token_hex(8))
             write_private(path, json.dumps(saved))
-        self.user, self.password = saved["user"], saved["password"]
+        self.path, self.saved = path, saved
+        self.user, self.password, self.key_phrase, self.library = saved["user"], saved["password"], saved["key_phrase"], saved["library"]
         self.key = serialization.load_pem_private_key(saved["key"].encode(), None)
         self.certificate = x509.load_pem_x509_certificate(saved["certificate"].encode())
         self.fingerprint = self.certificate.fingerprint(hashes.SHA256()).hex()
+
+    def change_key(self):
+        """Phones still find the computer, so it can tell them that they have to be paired again."""
+        self.key_phrase = self.saved["key_phrase"] = secrets.token_hex(16)
+        write_private(self.path, json.dumps(self.saved))
 
     @staticmethod
     def _new():
@@ -183,7 +191,7 @@ class Session:
     """One phone, from its first packet until it goes quiet."""
 
     def __init__(self, link, send):
-        self.link, self.seen, self.who = link, asyncio.get_running_loop().time(), None
+        self.link, self.seen, self.trusted = link, asyncio.get_running_loop().time(), False
         self.encrypted = Encrypted(link.context, send)
         self.incoming = collections.deque()
         self.running = asyncio.create_task(self._run())
@@ -268,20 +276,32 @@ class Link:
     def __init__(self, identity, port, answer, host="0.0.0.0"):
         self.identity, self.port, self.answer, self.host = identity, port, answer, host
         self.context, self.sessions, self.udp = identity.context(), {}, None
-        self.loop, self.ready = asyncio.new_event_loop(), threading.Event()
+        self.loop, self.ready, self.listening = asyncio.new_event_loop(), threading.Event(), False
 
     def start(self):
-        threading.Thread(target=self._thread, name="phones", daemon=True).start()
+        self.thread = threading.Thread(target=self._thread, name="phones", daemon=True)
+        self.thread.start()
         self.ready.wait(10)
         return self
 
     def stop(self):
-        self.loop.call_soon_threadsafe(self.loop.stop)
+        """Returns once the port is free, so that a new link can listen there."""
+        def close():
+            for session in list(self.sessions.values()):
+                session.encrypted.close()
+            if self.udp:
+                self.udp.close()
+            self.listening = False
+            self.loop.call_later(.1, self.loop.stop)
+        if self.loop.is_running():
+            self.loop.call_soon_threadsafe(close)
+            self.thread.join(5)
 
     def _thread(self):
         asyncio.set_event_loop(self.loop)
         try:
             self.loop.run_until_complete(self._listen())
+            self.listening = True
         except OSError:
             logging.warning("Phones cannot connect directly: port %s is in use", self.port)
             return

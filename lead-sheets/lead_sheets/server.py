@@ -66,7 +66,7 @@ class App:
         self.assistant = Assistant(self.settings)
         self.worker = MusicWorker(self.store, executable="", model="", runner=self.assistant.run)
         self.updater = Updater(restart)
-        self.phones = Phones(port)
+        self.phones = Phones(port, self.store, self.accounts.name)
 
     def start(self):
         self.worker.start()
@@ -204,7 +204,12 @@ def make_handler(app):
                 return self._json(200, app.status(fresh=url.query == "fresh=1"))
             if action == ("POST", "/api/settings"):
                 return self._json(200, app.change(body))
-            if action == ("GET", "/api/phones/check"):
+            if action == ("POST", "/api/phones/forget"):
+                app.phones.forget()
+                return self._json(200, app.phones.introduction())
+            if action == ("GET", "/api/phones/changes"):
+                return self._json(200, {"count": app.phones.changes})
+            if action == ("GET", "/api/phones"):
                 return self._json(200, app.phones.introduction())
             if action == ("GET", "/api/links/ready"):
                 return self._json(200, {"connect": f"{links.place()}/s/connect" if links.ready() else None})

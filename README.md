@@ -20,7 +20,17 @@ If your Mac asks whether to allow incoming connections, choose **Allow**. That i
 
 ## On your phone or tablet
 
-On the same Wi-Fi, open the address shown under the gear in the app and sign in. In Safari, use Share, then Add to Home Screen. Your computer has to be on.
+Your songs can live on your phone too, so you can play and edit them anywhere, also without a connection.
+
+1. On the computer, open the gear and choose **Connect a phone or tablet**. Point the phone's camera at the code and open the page.
+2. In Safari, tap Share, then **Add to Home Screen**. Open Lead Sheets from there.
+3. In that app, tap the gear, choose **Scan the code**, and point it at the computer again.
+
+When both are on the same Wi-Fi and the computer is on, they sync by themselves while the app is open. They talk to each other directly; there is no server in between. If you changed the same song on both, you keep both versions.
+
+AI editing and lead sheets from recordings happen on the computer.
+
+The phone keeps songs only as long as the app stays on it. Syncing puts them on your computer too. Without a computer, use **Save a backup** under the gear now and then.
 
 ## Get music in
 
@@ -35,7 +45,7 @@ Open the ⋯ menu on a song and choose **Send to someone**. You get a link to te
 
 The song is inside the link, so the link is long and keeps working. Send it on its own, all of it, and only to people who should have the song. PDFs, photos and very long songs do not fit; the same menu sends those as a file, which the other person adds with the upload button.
 
-On a phone or tablet, open the app once in the browser and sign in before tapping your first link. Links open while you are on the same Wi-Fi as your computer; away from home, tap the link again when you are back.
+On an iPhone or iPad a tapped link opens in the browser. Press **Copy the song** there, open Lead Sheets from the Home Screen, and tap the paste button at the top.
 
 ## Updates
 

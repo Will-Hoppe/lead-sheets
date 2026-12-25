@@ -1,4 +1,6 @@
 {
-  "version": "1.3.0",
-  "notes": ["Songs you send are now inside the link itself. Nothing is stored anywhere, and links no longer run out after 30 days."]
+  "version": "1.4.0",
+  "notes": [
+    "Keep your songs on your phone or tablet, and play and edit them anywhere. Open the gear and choose “Connect a phone or tablet”. Changes sync straight between the two on your Wi-Fi."
+  ]
 }

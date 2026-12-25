@@ -1,4 +1,5 @@
 """Phones and tablets that connect straight to this computer over the home Wi-Fi."""
+import hmac
 import ipaddress
 import logging
 import re
@@ -6,7 +7,9 @@ import socket
 import subprocess
 import sys
 
-from . import config
+from music_server.errors import MusicError
+
+from . import config, sync
 
 MAX_CHECK = 16 * 1024 * 1024
 
@@ -36,8 +39,8 @@ def hosts():
 
 
 class Phones:
-    def __init__(self, port):
-        self.port, self.link, self.identity = port, None, None
+    def __init__(self, port, store, name):
+        self.port, self.store, self.name, self.link, self.identity, self.changes = port, store, name, None, None, 0
 
     def start(self):
         try:
@@ -51,13 +54,38 @@ class Phones:
         if self.link:
             self.link.stop()
 
+    def forget(self):
+        """Every phone has to be paired again."""
+        if self.link:
+            self.identity.change_key()
+            for session in list(self.link.sessions.values()):
+                session.trusted = False
+
     def introduction(self):
         """Everything a phone must know to connect. Only for someone who is signed in."""
-        if not self.link:
+        if not self.link or not self.link.listening:
             return {"ready": False}
-        return {"ready": True, "hosts": hosts(), "port": self.port, "user": self.identity.user, "password": self.identity.password, "fingerprint": self.identity.fingerprint}
+        return {"ready": True, "name": self.title(), "hosts": hosts(), "port": self.port, "user": self.identity.user, "password": self.identity.password,
+                "fingerprint": self.identity.fingerprint, "key": self.identity.key_phrase}
 
-    def answer(self, _, request, body):
+    def title(self):
+        name = self.name()
+        return f"{name}’s computer" if name else "your computer"
+
+    def answer(self, session, request, body):
+        """The password only opens the connection, and someone listening on the Wi-Fi could replay that. The key travels inside it."""
         if request.get("do") == "check":
             return {"received": len(body)}, bytes(min(int(request.get("send", 0)), MAX_CHECK))
-        return {"error": "This is not available. Update Lead Sheets on the computer."}, b""
+        if request.get("do") == "hello":
+            session.trusted = hmac.compare_digest(str(request.get("key")).encode(), self.identity.key_phrase.encode())
+        if not session.trusted:
+            return {"error": "This computer does not know this phone any more. Pair them again.", "code": "unpaired"}, b""
+        if request["do"] == "hello":
+            return {"name": self.title(), "hosts": hosts(), "library": self.identity.library}, b""
+        try:
+            reply, content = sync.answer(self.store, request, body)
+            if request["do"] == "apply" and "stamp" in reply:
+                self.changes += 1                       # an open page looks at this to know when to load the list again
+            return reply, content
+        except MusicError as error:
+            return {"error": error.message, "code": error.code}, b""
