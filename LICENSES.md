@@ -11,6 +11,7 @@
 | LilyJAZZ and Bravura music fonts | their authors | SIL OFL 1.1, in `web/music/fonts` |
 | DejaVu Sans | DejaVu contributors | in `public/music/fonts` |
 | Salamander Grand Piano recordings | Alexander Holm | CC BY 3.0 |
+| Transcriber, `transcriber/yue-transcribe` (yue2.cpp, with ggml, cpp-httplib, yyjson and minimp3) | their authors | MIT, minimp3 is public domain; texts in `transcriber/LICENSE.txt` |
 | SheetSage2 and MERT model files (optional, downloaded separately) | their authors | CC BY-NC 4.0, noncommercial use only |
 
 Lead sheets of songs you did not write are for your own practice. Sharing or publishing them may need the songwriter's permission.
