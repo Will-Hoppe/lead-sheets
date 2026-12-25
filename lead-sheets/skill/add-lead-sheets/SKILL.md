@@ -43,7 +43,7 @@ call it done:
    where the two hearings disagree.
 2. Look up the song's chords, key and form in two or more sources online. Use them
    as evidence about facts: the key, the changes, the order of sections, where a
-   2/4 bar really is. Don't copy a published arrangement or paste in lyrics.
+   2/4 bar really is. Don't copy a published arrangement or lyrics.
 3. Fix what the evidence supports, starting with the disagreeing and odd-length
    bars: wrong or missing chords, chords on the wrong beat, a slipped barline,
    section names, phrases that should be a repeat. Fix melody notes only when a
@@ -52,11 +52,14 @@ call it done:
    `~/.lead-sheets/bin/lead-sheets songs save <name> --note "Fixed the bridge chords"`. It refuses music that does
    not add up and names the bar.
 
+When the hearings disagree about how long a passage lasts, transcribe just those 30 to 45 seconds with
+`--audio` and `--no-save`: a short excerpt often settles the barlines.
+
 If you cannot settle a bar, leave what was heard and tell the owner which bar it is.
 
-the owner's style: melody and chord symbols on one staff, sections labeled, repeats with
+The owner's style: melody and chord symbols on one staff, sections labeled, repeats with
 first and second endings, chords spelled for the key and printed only when they
-change, eighths over dense sixteenths, no fingerings, no lyrics, no reharmonizing.
+change, eighths over dense sixteenths, no fingerings, lyrics only when the owner supplies them, no reharmonizing.
 
 ## Existing notation
 
@@ -68,7 +71,10 @@ change, eighths over dense sixteenths, no fingerings, no lyrics, no reharmonizin
 
 One voice, or `V:RH` and `V:LH`. `P:Verse` names a section, `"Am7/G"` a chord. `|:`, `:|`,
 `[1`, `[2`, ties, `(3` triplets, `[CEG]` stacked notes, `[M:2/4]` and `[K:Eb]` changes.
-Accidentals last to the barline in every octave. Not supported: lyrics, grace notes, fingerings.
+Accidentals last to the barline in every octave. Lyrics go on a `w:` line under the notes: a syllable
+per written note, `sun- shine` inside a word, `_` to hold, `*` to skip a note, `|` for the next bar. They print
+small and grey. Use only words the owner pasted or a public-domain text; never look up or recall lyrics. Repeats with
+different words read best written out. Not supported: grace notes, fingerings.
 
 ## When something fails
 

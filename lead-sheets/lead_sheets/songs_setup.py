@@ -104,4 +104,4 @@ def run(arguments):
     environment = {**os.environ, "PYTHONPATH": str(config.ROOT / "song-pipeline"), "BERT_MUSIC_HOME": str(HOME), "MUSIC_APP_URL": url.replace("127.0.0.1", "localhost"),
                    "MUSIC_API_URL": url, "MUSIC_API_TOKEN": settings.secret("local_token")}
     (HOME / "songs").mkdir(parents=True, exist_ok=True, mode=0o700)
-    return subprocess.run([sys.executable, "-m", "songs", *arguments], env=environment).returncode
+    return subprocess.run([sys.executable, "-P", "-m", "songs", *arguments], env=environment).returncode

@@ -123,6 +123,8 @@ def combine(first, second):
         cost_a, cost_b = sum(costs_a[n] for n in from_a), sum(costs_b[n] for n in from_b)
         if from_b and (cost_b + .5 < cost_a or not from_a and len(from_b) % 2 == 0 and cost_b == 0):
             plan += [(1, n, True) for n in from_b]
+        elif not from_b and all(costs_a[n] >= 2 and not a.events_in(a.bars[n]) for n in from_a):
+            pass                                              # a silent odd bar that only one hearing has is a slip
         else:
             plan += [(0, n, True) for n in from_a]
         index = stop

@@ -25,7 +25,8 @@ def release(pointer=CURRENT):
 def command(root, *arguments):
     python = root / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
     path = os.pathsep.join([str(root / "music-server"), str(root / "lead-sheets")])
-    return [str(python), "-m", "lead_sheets", *arguments], {**os.environ, "PYTHONPATH": path, "LEAD_SHEETS_HOME": str(HOME)}
+    # -P: a file named like a Python module in the folder someone stands in must not be run.
+    return [str(python), "-P", "-m", "lead_sheets", *arguments], {**os.environ, "PYTHONPATH": path, "LEAD_SHEETS_HOME": str(HOME)}
 
 
 def answers(version, process):

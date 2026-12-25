@@ -1,4 +1,4 @@
 {
-  "version": "1.2.0",
-  "notes": ["Send a song as a link. Whoever taps it gets their own copy, saved in their library."]
+  "version": "1.2.1",
+  "notes": ["Send a song as a link. Whoever taps it gets their own copy, saved in their library.", "Lead sheets made from recordings can show lyrics you supply, and spell some chords better.", "Commands in Terminal work from any folder."]
 }

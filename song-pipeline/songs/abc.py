@@ -2,7 +2,7 @@
 
 The dialect is deliberately small: one melody voice (plus an optional LH staff),
 "chord" symbols, z/Z rests, ties, (3 triplets, [CEG] dyads/chords, repeats,
-numbered endings, and M:/K:/P: changes. Accidentals last to the barline and
+numbered endings, M:/K:/P: changes, and w: lines of lyrics. Accidentals last to the barline and
 apply to every octave, matching the transcriber.
 """
 from fractions import Fraction
@@ -47,6 +47,7 @@ class _Voice:
         self.triplet = 0
         self.group = 0
         self.pending = {}
+        self.sung = []             # the written notes of the latest line, with None at each barline
         self.fresh_bar()
 
     def fresh_bar(self):
@@ -76,9 +77,11 @@ class _Voice:
                 [p.midi for p in previous.pitches] == [p.midi for p in pitches]
             if joins and group is None and previous.tuplet is None:
                 previous.dur += duration
+                self.sung.append(previous)
             else:
                 event.joined = bool(joins)
                 self.events.append(event)
+                self.sung.append(event)
         elif group is not None:
             self.events.append(Event(self.at, duration, (), group))
         self.at += duration
@@ -89,10 +92,27 @@ class _Voice:
             if repeat_end and self.bars:
                 self.bars[-1].repeat_end = True
             return
+        self.sung.append(None)
         self.bars.append(Bar(self.bar_start, self.at - self.bar_start, self.meter, self.key,
                              self.section, repeat_end=repeat_end, **self.pending))
         self.section, self.pending = None, {}
         self.fresh_bar()
+
+
+def _sing(notes, words, number):
+    """Standard w: lines: one syllable per written note, - inside words, _ holds, * skips, | next bar."""
+    at = 0
+    for syllable in re.findall(r"\||\*|_|[^\s|*_-]+-?", words):
+        if syllable == "|":
+            while at < len(notes) and notes[at] is not None:
+                at += 1
+            at += 1
+            continue
+        if at >= len(notes) or notes[at] is None:
+            raise ValueError(f"Line {number}: more syllables than notes at {syllable!r}")
+        if syllable not in "*_":
+            notes[at].lyric = syllable.replace("~", " ")
+        at += 1
 
 
 class Reader:
@@ -142,6 +162,8 @@ class Reader:
                         self.meter = meter(value)
                 elif name == "L" and not body:
                     self.unit = Fraction(value)
+                elif name == "W":
+                    raise ValueError(f"Line {number}: put lyrics on w: lines under the notes")
                 elif name == "P" and body:
                     section = value                     # belongs to the top voice, whichever is named next
                 elif not body:
@@ -152,6 +174,11 @@ class Reader:
             if not body:
                 raise ValueError(f"Line {number}: music appears before the K: field")
             voice = current or self.voice("1")
+            words = re.match(r"w:\s*(.*)$", line)
+            if words:
+                _sing(voice.sung, words[1], number)
+                continue
+            voice.sung = []
             if section and voice is self.voices[self.order[0]]:
                 voice.section, section = section, None
             self._music(voice, line, number)
@@ -296,7 +323,7 @@ def write_score(score):
         out.append("Q:" + (f'"{score.feel}" ' if score.feel else "") + f"1/4={score.bpm}")
     out.append("K:" + first.key)
     names = ["1"] if len(score.staves) == 1 else ["RH", "LH"]
-    lines = [[] for _ in score.bars]
+    lines, words = [[] for _ in score.bars], [""] * len(score.bars)
     for staff, name in enumerate(names):
         previous = first
         for index, bar in enumerate(score.bars):
@@ -326,6 +353,8 @@ def write_score(score):
                     names_out.append(mark + letter)
                 body = "z" if not names_out else names_out[0] if len(names_out) == 1 else "[" + "".join(names_out) + "]"
                 text += body + _units(written) + ("-" if piece.tie else "") + " "
+                if staff == 0 and piece.pitches:
+                    words[index] += (piece.lyric.replace(" ", "~") or ("_" if piece.held else "*")) + " "
             lines[index].append(text.strip())
             previous = bar
     group = []
@@ -347,6 +376,8 @@ def write_score(score):
                 line += (" " if line else "") + opening + (" " if opening else "") + lines[index][staff]
                 line += " :|" if bar.repeat_end else " |"
             out.append(line)
+            if staff == 0 and any(set(words[i]) - set("*_ ") for i in group):
+                out.append("w: " + "| ".join(words[i] for i in group).rstrip(" *|"))
 
     for index, bar in enumerate(score.bars):
         if bar.section or len(group) == 4:

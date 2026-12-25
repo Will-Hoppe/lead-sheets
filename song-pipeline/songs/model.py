@@ -35,6 +35,7 @@ class Event:
     pitches: tuple            # empty for an explicit rest; rests are otherwise implied
     tuplet: int | None = None  # events sharing an ID are engraved as one 3:2 group
     joined: bool = False       # tied to the previous event although separately written
+    lyric: str = ""            # the syllable sung here; a trailing "-" means the word goes on
 
     @property
     def end(self):
@@ -176,6 +177,8 @@ def spell_chord(label, key):
     root, quality, bass = parts
     letter, alter = spell_class(root, key)
     tonic, minor, _ = parse_key(key)
+    if (letter, alter) == ("D", 1) and parse_key(key)[2] < 4 and not re.match(r"(m(?!aj)|-|dim|o|ø)", quality):
+        letter, alter = "E", -1                               # nobody writes D#6 in D major
     above = (root - NATURAL[tonic[0]] - (tonic.endswith("#") - tonic.endswith("b"))) % 12
     if quality.startswith(("dim", "o", "ø")) and alter == -1:  # passing diminished chords rise
         sharp = next(((l, 1) for l in LETTERS if (NATURAL[l] + 1) % 12 == root and l not in "EB"), None)

@@ -10,6 +10,7 @@ F = Fraction
 WHOLE = {F(1): ("1", 0), F(1, 2): ("2", 0), F(1, 4): ("4", 0), F(1, 8): ("8", 0), F(1, 16): ("16", 0), F(1, 32): ("32", 0),
          F(3, 2): ("1", 1), F(3, 4): ("2", 1), F(3, 8): ("4", 1), F(3, 16): ("8", 1), F(3, 32): ("16", 1), F(1, 64): ("64", 0)}
 SYSTEMS_PER_PAGE = 10
+LYRIC_COLOR = "#8a8f8b"      # there when you look for it, quiet when you read the notes
 
 
 @dataclass
@@ -19,6 +20,8 @@ class Piece:
     pitches: tuple
     tie: bool = False
     tuplet: int | None = None
+    lyric: str = ""
+    held: bool = False         # carries on a note that already started
 
 
 def compound(meter):
@@ -99,7 +102,11 @@ def pieces(score, bar, staff=0, breaks=()):
         if start > at:
             emit(at, start, (), False)
         following = everything[index + 1] if index + 1 < len(everything) else None
+        first = len(found)
         emit(start, end, event.pitches, event.end > bar.end or bool(following and following.joined), event.tuplet)
+        for number, piece in enumerate(found[first:]):
+            piece.held = bool(number) or start > event.start or event.joined
+            piece.lyric = "" if piece.held else event.lyric
         at = end
     if at < bar.end:
         emit(at, bar.end, (), False)
@@ -166,7 +173,7 @@ def to_mei(score):
         out[0] += f'<staffGrp symbol="brace" bar.thru="true">{staff_defs}<staffDef n="2" lines="5" clef.shape="F" clef.line="4"/></staffGrp></scoreDef><section>'
     else:
         out[0] += f"<staffGrp>{staff_defs}</staffGrp></scoreDef><section>"
-    previous, open_ending, pending, ties = first, None, {}, {}
+    previous, open_ending, pending, ties, mid_word = first, None, {}, {}, [False]
     number = 0 if first.length < F(*first.meter) else 1
     for index, bar in enumerate(score.bars):
         name = f"m{index + 1}"
@@ -209,7 +216,7 @@ def to_mei(score):
             aside = ' ho="3"' if starts_ending and at == bar.start else ""        # clear of the ending's number
             body.append(f'<harm xml:id="{name}-h{order + 1}" staff="1" tstamp="{stamp(at)}" place="above"{aside}>{escape(label)}</harm>')
         for staff in range(len(score.staves)):
-            content = _layer(score, bar, staff, name, pending, ties)
+            content = _layer(score, bar, staff, name, pending, ties, mid_word)
             body.append(f'<staff n="{staff + 1}"><layer n="1">{content}</layer></staff>')
         body.append(f"<!--ties {name}--></measure>")
         out.append("".join(body))
@@ -221,7 +228,7 @@ def to_mei(score):
     return re.sub(r"<!--ties (m\d+)-->", lambda match: "".join(ties.get(match[1], [])), "\n".join(out))
 
 
-def _layer(score, bar, staff, name, pending, ties):
+def _layer(score, bar, staff, name, pending, ties, mid_word):
     written = pieces(score, bar, staff)
     prefix = f"{name}-" if staff == 0 else f"{name}-s{staff + 1}-"
     if all(not p.pitches for p in written):
@@ -241,7 +248,13 @@ def _layer(score, bar, staff, name, pending, ties):
             raise ValueError(f"Bar {bar.start}: a note length of {value} cannot be written")
         dur, dots = WHOLE[value]
         rhythm = f' dur="{dur}"' + (f' dots="{dots}"' if dots else "")
-        notes, outgoing = [], {}
+        notes, outgoing, verse = [], {}, ""
+        if piece.lyric and staff == 0:
+            starts, goes_on = not mid_word[0], piece.lyric.endswith("-")
+            position = {(True, True): "i", (False, True): "m", (False, False): "t"}.get((starts, goes_on))
+            place = f' wordpos="{position}"' + (' con="d"' if goes_on else "") if position else ""
+            verse = f'<verse xml:id="{identifier}-v" n="1" color="{LYRIC_COLOR}"><syl xml:id="{identifier}-syl"{place}>{escape(piece.lyric.rstrip("-"))}</syl></verse>'
+            mid_word[0] = goes_on
         for order, pitch in enumerate(piece.pitches):
             note = identifier if len(piece.pitches) == 1 else f"{identifier}-{order + 1}"
             place = pitch.letter, pitch.octave
@@ -259,9 +272,9 @@ def _layer(score, bar, staff, name, pending, ties):
             if piece.tie:
                 outgoing[pitch.midi] = note
             length = rhythm if len(piece.pitches) == 1 else ""
-            notes.append(f'<note xml:id="{note}" pname="{pitch.letter.lower()}" oct="{pitch.octave}"{length}{mark}/>')
+            notes.append(f'<note xml:id="{note}" pname="{pitch.letter.lower()}" oct="{pitch.octave}"{length}{mark}' + (f">{verse}</note>" if verse and len(piece.pitches) == 1 else "/>"))
         pending[staff] = outgoing
-        items.append((piece, notes[0] if len(notes) == 1 else f'<chord xml:id="{identifier}"{rhythm}>{"".join(notes)}</chord>'))
+        items.append((piece, notes[0] if len(notes) == 1 else f'<chord xml:id="{identifier}"{rhythm}>{"".join(notes)}{verse}</chord>'))
     return _group(items, bar, prefix)
 
 
