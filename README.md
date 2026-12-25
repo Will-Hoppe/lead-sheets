@@ -2,7 +2,7 @@
 
 Your own sheet-music app: read, edit, play, loop and organize music on your computer, phone and tablet, and share songs with friends.
 
-Everything runs on your computer. Your songs, password and AI plan are yours. Only songs you send as links pass through the maker's server, locked so that it cannot read them.
+Everything runs on your computer. Your songs, password and AI plan are yours. Songs you send travel inside the link itself, so nobody else keeps a copy.
 
 ## Install
 
@@ -33,7 +33,7 @@ On the same Wi-Fi, open the address shown under the gear in the app and sign in.
 
 Open the ⋯ menu on a song and choose **Send to someone**. You get a link to text or email. When the other person taps it, the song opens and is saved in their library as their own copy. What either of you changes afterwards stays with you; send it again if they should have the new one.
 
-A link works for 30 days. The song is locked before it leaves your computer, and only the link can unlock it, so send links only to people who should have the song. If links are not working, the same menu can send the song as a file, which the other person adds with the upload button.
+The song is inside the link, so the link is long and keeps working. Send it on its own, all of it, and only to people who should have the song. PDFs, photos and very long songs do not fit; the same menu sends those as a file, which the other person adds with the upload button.
 
 On a phone or tablet, open the app once in the browser and sign in before tapping your first link. Links open while you are on the same Wi-Fi as your computer; away from home, tap the link again when you are back.
 
