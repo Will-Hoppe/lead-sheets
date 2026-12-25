@@ -28,7 +28,7 @@ Your songs can live on your phone too, so you can play and edit them anywhere, a
 
 When both are on the same Wi-Fi and the computer is on, they sync by themselves while the app is open. They talk to each other directly; there is no server in between. If you changed the same song on both, you keep both versions.
 
-AI editing and lead sheets from recordings happen on the computer.
+You can ask for new songs from the phone. The request goes to your computer, which makes the lead sheet and sends it back. Away from home the request waits on the phone until both are on the same Wi-Fi with the app open. Other AI editing happens on the computer.
 
 The phone keeps songs only as long as the app stays on it. Syncing puts them on your computer too. Without a computer, use **Save a backup** under the gear now and then.
 
@@ -36,7 +36,7 @@ The phone keeps songs only as long as the app stays on it. Syncing puts them on 
 
 - **PDF or photo:** the upload button. With an AI plan connected, open it and choose "Create editable copy" to turn it into real notation.
 - **From scratch:** the + button.
-- **From a recording:** on a Mac with an Apple chip (M1 or newer) and macOS 14 or newer, run `lead-sheets add-songs-setup` once. It checks your Mac first, then downloads about 1 GB. Afterwards ask Claude Code or Codex on that Mac for a song by name.
+- **Just by name:** tap **+** and write which songs you want, one or many. Your computer finds each recording, listens to it twice and writes the lead sheet, one song after another, and the list shows how far each one is. With Claude or ChatGPT connected you can also describe the songs, and each one is checked against online sources. This needs a Mac with an Apple chip (M1 or newer) and macOS 14 or newer; the app offers the one download it needs, about 1 GB.
 - **A song somebody sent you:** the upload button takes `.leadsheet` files.
 
 ## Send songs
@@ -45,7 +45,7 @@ Open the ⋯ menu on a song and choose **Send to someone**. You get a link to te
 
 The song is inside the link, so the link is long and keeps working. Send it on its own, all of it, and only to people who should have the song. PDFs, photos and very long songs do not fit; the same menu sends those as a file, which the other person adds with the upload button.
 
-On an iPhone or iPad a tapped link opens in the browser. Then open Lead Sheets from the Home Screen, and the song should be there. If it is not, press **Copy the song** on that page and tap the paste button at the top of Lead Sheets.
+On an iPhone or iPad a tapped link opens in the browser. Press **Copy the song** on that page, open Lead Sheets from the Home Screen and tap the paste button at the top of Lead Sheets.
 
 ## Updates
 

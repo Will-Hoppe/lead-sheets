@@ -181,13 +181,28 @@ def upload(job, library, note=None):
     if not state.get("entry_id"):
         existing = library.find(state["title"], state["artist"])
         if existing and not state.get("overwrite_edits"):
-            raise RuntimeError(f"{existing['title']} is already in the library; add --replace to save this as its new version")
+            refuse_copy(job, existing)
         if existing:
             job.remember(entry_id=existing["id"])
     job.remember(draft_mei=_digest(mei))
     entry = library.save(job.state, mei, summary, job.remember)
     job.remember(filed=library.folders or not state.get("folder"), overwrite_edits=None, error=None)
     return entry
+
+
+def avoid_copy(job):
+    try:
+        with Library() as library:
+            existing = library.find(job.state["title"], job.state["artist"])
+    except Exception:
+        return                                             # saving will say what is wrong
+    if existing:
+        refuse_copy(job, existing)
+
+
+def refuse_copy(job, existing):
+    job.remember(exists=existing["id"])
+    raise RuntimeError(f"{existing['title']} is already in the library; add --replace to save this as its new version")
 
 
 def _digest(text):
@@ -279,9 +294,11 @@ def add(options):
         job = Job.named(details["title"], details["artist"])
         if job.state.get("options") not in (None, choices) or options.again:
             job.path("song.abc").unlink(missing_ok=True)   # asked for differently this time
-        job.remember(**details, options=choices, error=None, not_for_library=options.no_save or None, **({"folder": folder_path(options.folder), "filed": None} if options.folder else {}),
+        job.remember(**details, options=choices, error=None, exists=None, not_for_library=options.no_save or None, **({"folder": folder_path(options.folder), "filed": None} if options.folder else {}),
                      **({"overwrite_edits": True} if options.replace else {}))
         jobs.append(job)
+    if options.result:
+        Path(options.result).write_text(json.dumps([job.name for job in jobs]))
     if options.folder and not options.no_save:
         try:
             with Library() as library:
@@ -299,7 +316,10 @@ def add(options):
                 say("  already saved")
                 continue
             started = time.monotonic()
+            if not (options.no_save or options.replace or job.state.get("entry_id")):
+                avoid_copy(job)                             # known now, rather than after minutes of listening
             hear(job, options)
+            say("  writing it out")
             if not job.path("song.abc").is_file():
                 write_up(job)
             build(job)
@@ -422,6 +442,7 @@ def main(arguments=None):
     p.add_argument("--again", action="store_true", help="start over from the recording")
     p.add_argument("--replace", action="store_true", help="save as a new version of the song already in the library")
     p.add_argument("--no-save", action="store_true", help="make the files only")
+    p.add_argument("--result", help="write the names of these songs' folders to this file, for the app that started this")
     p.set_defaults(run=add)
     p = commands.add_parser("save", help="save edited songs, or everything that could not be saved before")
     p.add_argument("job", nargs="*")

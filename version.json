@@ -1,6 +1,7 @@
 {
-  "version": "1.4.1",
-  "notes": ["Songs you tap in a message now show up in the phone app by themselves.", 
-    "Keep your songs on your phone or tablet, and play and edit them anywhere. Open the gear and choose “Connect a phone or tablet”. Changes sync straight between the two on your Wi-Fi."
+  "version": "1.5.0",
+  "notes": [
+    "Tap + and name the songs you want. Your computer makes the lead sheets, several in a row, and the app shows how far each one is.",
+    "Ask from your phone too. The request goes to your computer, and the finished song comes back."
   ]
 }

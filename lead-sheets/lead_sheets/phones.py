@@ -39,8 +39,8 @@ def hosts():
 
 
 class Phones:
-    def __init__(self, port, store, name):
-        self.port, self.store, self.name, self.link, self.identity, self.changes = port, store, name, None, None, 0
+    def __init__(self, port, store, name, songs=None):
+        self.port, self.store, self.name, self.songs, self.link, self.identity, self.changes = port, store, name, songs, None, None, 0
 
     def start(self):
         try:
@@ -83,6 +83,8 @@ class Phones:
         if request["do"] == "hello":
             return {"name": self.title(), "hosts": hosts(), "library": self.identity.library}, b""
         try:
+            if request["do"] == "songs":                    # asked for on the phone, made on this computer
+                return self.songs.act(request["act"]) if request.get("act") else self.songs.list(), b""
             reply, content = sync.answer(self.store, request, body)
             if request["do"] == "apply" and "stamp" in reply:
                 self.changes += 1                       # an open page looks at this to know when to load the list again

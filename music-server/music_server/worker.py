@@ -209,7 +209,7 @@ class MusicWorker:
         summary, actions = resolve(self.runner(prompt, [], directory, ORGANIZING_SCHEMA), library)
         self.store.complete_organizing(draft["id"], summary, actions)
 
-    def _run_codex(self, prompt, images, directory, result_schema=RESULT_SCHEMA):
+    def _run_codex(self, prompt, images, directory, result_schema=RESULT_SCHEMA, settings=()):
         schema = directory / "result-schema.json"
         schema.write_text(encode(result_schema))
         output = directory / "result.json"
@@ -219,6 +219,8 @@ class MusicWorker:
                    "-c", "features.apps=false", "-c", "features.plugins=false", "-c", "features.memories=false",
                    "-c", "skills.include_instructions=false", "-c", 'model_reasoning_effort="high"' if result_schema is RESULT_SCHEMA else 'model_reasoning_effort="low"',
                    "--output-schema", str(schema), "--output-last-message", str(output), "--cd", str(directory)]
+        for setting in settings:
+            command.extend(["-c", setting])
         for image in images:
             command.extend(["--image", str(image)])
         command.append("-")

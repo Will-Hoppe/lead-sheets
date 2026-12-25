@@ -90,7 +90,7 @@ def set_up():
     shutil.copy2(shipped, BINARY)
     BINARY.chmod(0o755)
     teach()
-    print("Done. In Claude Code or Codex on this Mac, try: Create a folder for Radiohead and transcribe Reckoner.")
+    print("Done. Tap + in Lead Sheets and name some songs.")
 
 
 def teach():
@@ -107,12 +107,18 @@ def teach():
             link.symlink_to(skill)
 
 
-def run(arguments):
-    if not installed():
-        raise SystemExit("Set this up first: lead-sheets add-songs-setup")
+def command(arguments):
+    """The song tool, told where this app is and how to save into it."""
     settings = config.Settings()
     url = f"http://127.0.0.1:{settings.get('port', config.PORT)}"
     environment = {**os.environ, "PYTHONPATH": str(config.ROOT / "song-pipeline"), "BERT_MUSIC_HOME": str(HOME), "MUSIC_APP_URL": url.replace("127.0.0.1", "localhost"),
                    "MUSIC_API_URL": url, "MUSIC_API_TOKEN": settings.secret("local_token")}
     (HOME / "songs").mkdir(parents=True, exist_ok=True, mode=0o700)
-    return subprocess.run([sys.executable, "-P", "-m", "songs", *arguments], env=environment).returncode
+    return [sys.executable, "-P", "-m", "songs", *arguments], environment
+
+
+def run(arguments):
+    if not installed():
+        raise SystemExit("Set this up first: lead-sheets add-songs-setup")
+    line, environment = command(arguments)
+    return subprocess.run(line, env=environment).returncode
